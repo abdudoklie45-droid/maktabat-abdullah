@@ -60,11 +60,15 @@
     </div>
   </section>
   <div id="toast" hidden></div>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"
+          onerror="window.pdfLibraryError=true"></script>
   <script>
-    pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
     const $=s=>document.querySelector(s), dbName="maktaba-abdullah";
     let db, pdfDoc=null, books=[], current=null, pageNo=1, renderToken=0;
+    const coverUrls=new Set();
 
     function openDB(){
       return new Promise((resolve,reject)=>{
@@ -83,6 +87,11 @@
     function toast(t){const el=$("#toast");el.textContent=t;el.hidden=false;clearTimeout(el._tm);el._tm=setTimeout(()=>el.hidden=true,4000)}
 
     async function addFiles(files){
+      if (!window.pdfjsLib) {
+        toast("تعذّر تحميل مكتبة قراءة PDF. تحقق من اتصال الإنترنت ثم حدّث الصفحة.");
+        $("#status").textContent="";
+        return;
+      }
       for(const file of files){
         if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf")) continue;
         $("#status").textContent="جارٍ فحص «"+file.name+"»...";
@@ -106,6 +115,8 @@
     }
 
     async function renderLibrary(){
+      coverUrls.forEach(url=>URL.revokeObjectURL(url));
+      coverUrls.clear();
       books=await getAll();
       const grid=$("#grid");grid.textContent="";
       if(!books.length){
@@ -117,7 +128,7 @@
       for(const book of books){
         const card=document.createElement("article");card.className="card";
         const cover=document.createElement("button");cover.className="cover";
-        if(book.cover){const img=document.createElement("img");img.src=URL.createObjectURL(book.cover);cover.appendChild(img)}
+        if(book.cover){const url=URL.createObjectURL(book.cover);coverUrls.add(url);const img=document.createElement("img");img.src=url;cover.appendChild(img)}
         else cover.textContent="PDF";
         cover.onclick=()=>openBook(book);
         const info=document.createElement("div");info.className="info";
@@ -131,6 +142,10 @@
     }
 
     async function openBook(book){
+      if (!window.pdfjsLib) {
+        toast("تعذّر تحميل مكتبة قراءة PDF. تحقق من اتصال الإنترنت ثم حدّث الصفحة.");
+        return;
+      }
       current=book;pageNo=1;
       $("#libraryView").style.display="none";$("#reader").classList.add("open");
       try{
