@@ -10,8 +10,12 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
   <style>
-    :root{color-scheme:light;--blue:#6656d9;--blue-dark:#4b3db1;--blue-pale:#eeebff;--bg:#f7f7fb;--paper:#fffdf7;--ink:#202231;--muted:#7b7f8f;--line:#ebeaf1;--shadow:0 14px 38px rgba(54,46,120,.10);font-family:"Segoe UI","Noto Kufi Arabic","Arial",system-ui,sans-serif}
+    @font-face{font-family:"Noto Naskh Arabic";src:url("vendor/fonts/noto-naskh-arabic-400.woff") format("woff");font-style:normal;font-weight:400 500;font-display:swap}
+    @font-face{font-family:"Noto Naskh Arabic";src:url("vendor/fonts/noto-naskh-arabic-700.woff") format("woff");font-style:normal;font-weight:600 800;font-display:swap}
+    :root{color-scheme:light;--blue:#6656d9;--blue-dark:#4b3db1;--blue-pale:#eeebff;--bg:#f7f7fb;--paper:#fffdf7;--ink:#202231;--muted:#7b7f8f;--line:#ebeaf1;--shadow:0 14px 38px rgba(54,46,120,.10);font-family:"Noto Naskh Arabic","Segoe UI","Arial",Tahoma,sans-serif}
     *{box-sizing:border-box}
+    html{font-synthesis:none;direction:rtl;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+    body,button,input,.title,.cover-title,.read-title,.outline-item,.toc-caption,.privacy-note,#toast{font-family:"Noto Naskh Arabic","Segoe UI","Arial",Tahoma,sans-serif;font-feature-settings:"liga" 1,"calt" 1,"kern" 1,"rlig" 1;unicode-bidi:plaintext}
     html,body{height:100%;margin:0}
     body{background:radial-gradient(circle at 5% 0%,#ede9ff 0,transparent 24rem),linear-gradient(180deg,#fbfbfe 0,var(--bg) 220px);color:var(--ink);min-height:100%}
     button,input{font:inherit}
@@ -273,7 +277,12 @@
         const content=await page.getTextContent();
         if(generation!==tts.generation)return;
         const text=content.items.filter(item=>typeof item.str==="string")
-          .map(item=>item.str+(item.hasEOL?"\n":" ")).join("").replace(/\s+/g," ").trim();
+          .map(item=>item.str+(item.hasEOL?"\n":" "))
+          .join("")
+          .normalize("NFC")
+          .replace(/[ \t]+/g," ")
+          .replace(/ *\n */g,"\n")
+          .trim();
         tts.chunks=splitSpeechText(text);
       }catch(error){
         console.error("تعذّر استخراج نص الصفحة للقراءة",error);
@@ -430,7 +439,10 @@
               data:new Uint8Array(data.slice(0)),
               cMapUrl:"vendor/pdfjs/cmaps/",
               cMapPacked:true,
-              standardFontDataUrl:"vendor/pdfjs/standard_fonts/"
+              standardFontDataUrl:"vendor/pdfjs/standard_fonts/",
+              disableFontFace:false,
+              useSystemFonts:false,
+              fontExtraProperties:true
             }).promise;
             const first=await doc.getPage(1),base=first.getViewport({scale:1});
             const coverScale=700/base.width,coverViewport=first.getViewport({scale:coverScale});
@@ -632,7 +644,10 @@
         pdfDoc=await pdfjsLib.getDocument({
           data:new Uint8Array(book.file.slice(0)),
           cMapUrl:"vendor/pdfjs/cmaps/",cMapPacked:true,
-          standardFontDataUrl:"vendor/pdfjs/standard_fonts/"
+          standardFontDataUrl:"vendor/pdfjs/standard_fonts/",
+          disableFontFace:false,
+          useSystemFonts:false,
+          fontExtraProperties:true
         }).promise;
         const first=await pdfDoc.getPage(1),view=first.getViewport({scale:1});
         current.ratio=view.height/view.width;
