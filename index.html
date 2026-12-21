@@ -10,14 +10,16 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
   <style>
+    @font-face{font-family:"Aref Ruqaa";src:url("vendor/fonts/aref-ruqaa/aref-400.woff2") format("woff2");font-style:normal;font-weight:400 500;font-display:swap}
+    @font-face{font-family:"Aref Ruqaa";src:url("vendor/fonts/aref-ruqaa/aref-700.woff2") format("woff2");font-style:normal;font-weight:600 800;font-display:swap}
     @font-face{font-family:"Amiri";src:url("vendor/fonts/amiri/amiri-400.woff") format("woff");font-style:normal;font-weight:400 500;font-display:swap}
     @font-face{font-family:"Amiri";src:url("vendor/fonts/amiri/amiri-700.woff") format("woff");font-style:normal;font-weight:600 800;font-display:swap}
     @font-face{font-family:"Noto Naskh Arabic";src:url("vendor/fonts/noto-naskh-arabic-400.woff") format("woff");font-style:normal;font-weight:400 500;font-display:swap}
     @font-face{font-family:"Noto Naskh Arabic";src:url("vendor/fonts/noto-naskh-arabic-700.woff") format("woff");font-style:normal;font-weight:600 800;font-display:swap}
-    :root{color-scheme:light;--blue:#6656d9;--blue-dark:#4b3db1;--blue-pale:#eeebff;--bg:#f7f7fb;--paper:#fffdf7;--ink:#202231;--muted:#7b7f8f;--line:#ebeaf1;--shadow:0 14px 38px rgba(54,46,120,.10);font-family:"Amiri","Noto Naskh Arabic","Segoe UI","Arial",Tahoma,sans-serif}
+    :root{color-scheme:light;--blue:#6656d9;--blue-dark:#4b3db1;--blue-pale:#eeebff;--bg:#f7f7fb;--paper:#fffdf7;--ink:#202231;--muted:#7b7f8f;--line:#ebeaf1;--shadow:0 14px 38px rgba(54,46,120,.10);font-family:"Aref Ruqaa","Amiri","Noto Naskh Arabic","Segoe UI","Arial",Tahoma,sans-serif}
     *{box-sizing:border-box}
     html{font-synthesis:none;direction:rtl;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
-    body,button,input,.title,.cover-title,.read-title,.outline-item,.toc-caption,.privacy-note,#toast{font-family:"Amiri","Noto Naskh Arabic","Segoe UI","Arial",Tahoma,sans-serif;font-feature-settings:"liga" 1,"calt" 1,"kern" 1,"rlig" 1;unicode-bidi:plaintext}
+    body,button,input,.title,.cover-title,.read-title,.outline-item,.toc-caption,.privacy-note,#toast{font-family:"Aref Ruqaa","Amiri","Noto Naskh Arabic","Segoe UI","Arial",Tahoma,sans-serif;font-feature-settings:"liga" 1,"calt" 1,"kern" 1,"rlig" 1;unicode-bidi:plaintext}
     html,body{height:100%;margin:0}
     body{background:radial-gradient(circle at 5% 0%,#ede9ff 0,transparent 24rem),linear-gradient(180deg,#fbfbfe 0,var(--bg) 220px);color:var(--ink);min-height:100%}
     button,input{font:inherit}
@@ -62,7 +64,8 @@
     .read-top{min-height:58px;display:flex;align-items:center;gap:12px;padding:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));background:#191b20d9}
     .read-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:600}
     .read-top .btn{white-space:nowrap}
-    #stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:14px 8px;touch-action:pan-y}
+    #stage{flex:1;min-height:0;display:flex;align-items:flex-start;justify-content:center;overflow:hidden;padding:14px 8px;touch-action:pan-y}
+    #stage.zoomed{overflow:auto;align-items:flex-start;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
     #bookHost{position:relative;flex:none;filter:drop-shadow(0 16px 24px #0008)}
     #book{position:relative;margin:auto}
     .pdf-page{position:relative;overflow:hidden;background:var(--paper);color:#292929}
@@ -139,6 +142,8 @@
       <button class="btn soft" id="prev" aria-label="الصفحة السابقة">‹ السابقة</button>
       <span id="count" aria-live="polite"></span>
       <button class="btn soft" id="next" aria-label="الصفحة التالية">التالية ›</button>
+      <button class="btn soft" id="zoomOut" aria-label="تصغير الصفحة">−</button>
+      <button class="btn soft" id="zoomIn" aria-label="تكبير الصفحة">＋</button>
       <button class="btn" id="ttsStart" aria-label="بدء القراءة الصوتية باللغة العربية">🔊 استمع</button>
       <form id="quickJump" class="jump-form" style="padding:0;background:none">
         <label for="pageInput">اذهب إلى</label>
@@ -175,7 +180,7 @@
     }
     const $=id=>document.getElementById(id);
     const DB_NAME="maktaba-abdullah", RANGE_SIZE=48;
-    let db,pdfDoc=null,bookFlip=null,current=null,books=[],pageNo=0,renderToken=0,resizeTimer;
+    let db,pdfDoc=null,bookFlip=null,current=null,books=[],pageNo=0,renderToken=0,resizeTimer,zoomScale=1;
     const coverUrls=new Set(),renderedPages=new Set(),pageTasks=new Map();
     const tts={active:false,paused:false,pageIndex:0,chunks:[],chunkIndex:0,emptyPages:0,generation:0,rate:1,voice:null,saudiVoice:false,network:false,audio:null,audioUrl:""};
     const speechRates=[1,1.15,1.3,1.5,.85];
@@ -536,8 +541,8 @@
     function bookDimensions(){
       const stage=$("stage"),width=stage.clientWidth,height=stage.clientHeight;
       const baseRatio=current.ratio||1.414,portrait=width<720;
-      let h=Math.min(height-26,820),w=h/baseRatio;
-      const maxW=portrait?width-18:(width-48)/2;
+      let h=Math.min((height-26)*zoomScale,820*zoomScale),w=h/baseRatio;
+      const maxW=zoomScale>1?(portrait?width*zoomScale:(width*zoomScale-48)/2):(portrait?width-18:(width-48)/2);
       if(w>maxW){w=maxW;h=w*baseRatio}
       w=Math.max(150,Math.floor(w));h=Math.max(220,Math.floor(h));
       return {width:w,height:h,portrait};
@@ -562,9 +567,11 @@
         canvas.style.left="50%";canvas.style.top="50%";canvas.style.transform="translate(-50%,-50%)";
         const context=canvas.getContext("2d",{alpha:false});
         context.fillStyle="#fffdf7";context.fillRect(0,0,canvas.width,canvas.height);
+        context.setTransform(pixels,0,0,pixels,0,0);
+        context.imageSmoothingEnabled=true;
+        context.imageSmoothingQuality="high";
         await page.render({
           canvasContext:context,viewport,
-          transform:pixels===1?null:[pixels,0,0,pixels,0,0],
           background:"#fffdf7",
           cMapUrl:"vendor/pdfjs/cmaps/",cMapPacked:true,
           standardFontDataUrl:"vendor/pdfjs/standard_fonts/"
@@ -638,8 +645,11 @@
     async function openBook(book){
       if(!window.pdfjsLib||!window.St?.PageFlip){toast("أدوات قراءة PDF غير متاحة. حدّث الصفحة ثم حاول مرة أخرى.");return}
       current=book;pageNo=readPosition(book.id);
+      zoomScale=1;$("stage").classList.remove("zoomed");
       $("libraryView").hidden=true;$("siteHeader").hidden=true;
       $("reader").classList.add("open");$("reader").setAttribute("aria-hidden","false");
+      $("stage").classList.remove("zoomed");
+      $("zoomOut").disabled=true;$("zoomIn").disabled=false;
       $("readTitle").textContent=book.title||book.name;
       $("tocPanel").hidden=true;
       try{
@@ -671,9 +681,47 @@
         savePosition(index);renderNearby(index);$("tocPanel").hidden=true;
       }catch(error){console.error(error);toast("تعذّر الانتقال إلى هذه الصفحة")}
     }
+    async function setPageZoom(nextScale){
+      if(!current||!pdfDoc)return;
+      const stage=$("stage");
+      const centerX=(stage.scrollLeft+stage.clientWidth/2)/(stage.scrollWidth||1);
+      const centerY=(stage.scrollTop+stage.clientHeight/2)/(stage.scrollHeight||1);
+      zoomScale=Math.max(1,Math.min(3,Math.round(nextScale*100)/100));
+      stage.classList.toggle("zoomed",zoomScale>1);
+      $("zoomOut").disabled=zoomScale<=1;$("zoomIn").disabled=zoomScale>=3;
+      await buildFlipBook(bookFlip?.getCurrentPageIndex()||pageNo);
+      requestAnimationFrame(()=>{
+        stage.scrollLeft=Math.round(centerX*stage.scrollWidth-stage.clientWidth/2);
+        stage.scrollTop=Math.round(centerY*stage.scrollHeight-stage.clientHeight/2);
+      });
+    }
+    function initPinchZoom(){
+      const stage=$("stage");
+      let pinchStart=0,pinchZoom=1;
+      const distance=touches=>Math.hypot(
+        touches[0].clientX-touches[1].clientX,
+        touches[0].clientY-touches[1].clientY
+      );
+      stage.addEventListener("touchstart",event=>{
+        if(event.touches.length===2){
+          pinchStart=distance(event.touches);pinchZoom=zoomScale;
+        }
+      },{passive:true});
+      stage.addEventListener("touchmove",event=>{
+        if(event.touches.length===2&&pinchStart){
+          event.preventDefault();
+          const next=pinchZoom*distance(event.touches)/pinchStart;
+          if(Math.abs(next-zoomScale)>=.12)setPageZoom(next);
+        }
+      },{passive:false});
+      stage.addEventListener("touchend",event=>{
+        if(event.touches.length<2)pinchStart=0;
+      },{passive:true});
+    }
     function closeReader(){
       stopSpeech();
       renderToken++;
+      zoomScale=1;$("stage").classList.remove("zoomed");
       $("tocPanel").hidden=true;
       try{if(bookFlip)bookFlip.destroy()}catch(error){console.warn(error)}
       bookFlip=null;
@@ -738,6 +786,8 @@
     $("closeToc").onclick=()=>$("tocPanel").hidden=true;
     $("prev").onclick=()=>bookFlip?.flipPrev();
     $("next").onclick=()=>bookFlip?.flipNext();
+    $("zoomOut").onclick=()=>setPageZoom(zoomScale-.25);
+    $("zoomIn").onclick=()=>setPageZoom(zoomScale+.25);
     $("ttsStart").onclick=startSpeech;
     $("ttsToggle").onclick=toggleSpeech;
     $("ttsRate").onclick=changeSpeechRate;
@@ -755,12 +805,15 @@
         else closeReader();
       }else if(event.key==="ArrowLeft")bookFlip?.flipNext();
       else if(event.key==="ArrowRight")bookFlip?.flipPrev();
+      else if(event.key==="+"||event.key==="=")setPageZoom(zoomScale+.25);
+      else if(event.key==="-"||event.key==="_" )setPageZoom(zoomScale-.25);
     });
     window.addEventListener("resize",()=>{
       if(!current||!pdfDoc)return;
       clearTimeout(resizeTimer);
       resizeTimer=setTimeout(()=>buildFlipBook(pageNo),180);
     });
+    initPinchZoom();
     openDB().then(async value=>{db=value;books=await getBooks();renderLibrary()})
       .catch(error=>{console.error(error);toast("تعذّر فتح مساحة حفظ الكتب على هذا الجهاز")});
     if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(error=>console.warn("تعذّر تحديث التطبيق دون إنترنت",error));
