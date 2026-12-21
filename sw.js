@@ -1,5 +1,5 @@
-const CACHE = "maktaba-v6";
-const CORE = ["./", "index.html", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png", "vendor/fonts/noto-naskh-arabic-400.woff", "vendor/fonts/noto-naskh-arabic-700.woff", "vendor/pdfjs/pdf.min.js", "vendor/pdfjs/pdf.worker.min.js", "vendor/page-flip/page-flip.browser.js"];
+const CACHE = "maktaba-v7";
+const CORE = ["./", "index.html", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png", "vendor/fonts/amiri/amiri-400.woff", "vendor/fonts/amiri/amiri-700.woff", "vendor/fonts/noto-naskh-arabic-400.woff", "vendor/fonts/noto-naskh-arabic-700.woff", "vendor/pdfjs/pdf.min.js", "vendor/pdfjs/pdf.worker.min.js", "vendor/page-flip/page-flip.browser.js"];
 const CDN = [];
 const HOSTS = /(^|\.)(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)$/;
 
