@@ -2,6 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data: blob:; connect-src 'self' blob: data: https://cdn.jsdelivr.net/npm/; worker-src 'self' blob:; media-src https://translate.google.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#6656d9">
   <title>عبد الله علي ابوخشيم 1420/6/15ه‍</title>
@@ -116,6 +118,19 @@
       .read-progress{width:44px}
       #ttsStatus{min-width:100%;order:2}
     }
+    header{padding-top:calc(28px + env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:center;gap:10px}
+    body{background:var(--bg)}
+    .brand-mark{background:var(--blue);box-shadow:none}
+    .toolbar{background:var(--blue);border:0;border-radius:22px;padding:22px;box-shadow:none;color:#fff}
+    .toolbar h2{font-size:24px}.toolbar .btn{background:#fff;color:#4b3db1;box-shadow:none}
+    .card{border-radius:6px 16px 16px 6px}
+    @media(prefers-color-scheme:dark){
+      :root{color-scheme:dark;--bg:#14131f;--ink:#eeedf7;--muted:#a9a7bd;--line:#35334a}
+      .card,.empty,#tocPanel,.page-btn,.range-btn,.toc-search,.jump-form input{background:#201f30;color:var(--ink)}
+      #tocPanel .jump-form,.btn.soft{background:#35334a;color:var(--ink)}
+      .delete{color:#ff9a9a}
+    }
+    @media(prefers-reduced-motion:reduce){*{transition:none!important}}
   </style>
 </head>
 <body>
@@ -124,6 +139,7 @@
       <div class="brand-mark" aria-hidden="true">📖</div>
       <div><h1>عبد الله علي ابوخشيم <bdi dir="ltr">1420/6/15ه‍</bdi></h1><p>مكتبتك الخاصة — أضف كتب PDF واقرأها كأنها بين يديك</p></div>
     </div>
+    <button class="btn soft" id="lang" type="button">English</button>
   </header>
   <main id="libraryView">
     <div class="toolbar"><h2>مكتبتي</h2><button class="btn" id="pick">＋ إضافة كتب</button></div>
@@ -137,6 +153,7 @@
       <button class="btn soft" id="close" aria-label="العودة إلى المكتبة">المكتبة</button>
       <div id="readTitle" class="read-title"></div>
       <div class="read-progress" aria-label="تقدم القراءة"><i id="progressBar"></i></div>
+      <button class="btn soft" id="dirButton" type="button" aria-label="تغيير اتجاه التقليب">⇄</button>
       <button class="btn soft icon" id="tocButton" aria-label="فتح الفهرس">☰</button>
     </div>
     <div id="stage"><div id="bookHost"><div id="book"></div></div></div>
@@ -157,6 +174,7 @@
       <button class="btn soft" id="ttsToggle">إيقاف مؤقت</button>
       <button class="btn soft" id="ttsRate">السرعة 1×</button>
       <button class="btn soft" id="ttsStop">إيقاف القراءة</button>
+      <select id="ttsVoice" class="btn soft" aria-label="اختيار الصوت" style="max-width:220px"></select>
       <span id="ttsStatus" aria-live="polite"></span>
     </div>
   </section>
@@ -216,11 +234,11 @@
       const chunks=[];let chunk="";
       for(const sentence of sentences){
         const part=sentence.trim();if(!part)continue;
-        if((chunk+" "+part).trim().length<=220){chunk=(chunk+" "+part).trim();continue}
+        if((chunk+" "+part).trim().length<=180){chunk=(chunk+" "+part).trim();continue}
         if(chunk)chunks.push(chunk);
         chunk="";
         for(const word of part.split(/\s+/)){
-          if((chunk+" "+word).trim().length>220){if(chunk)chunks.push(chunk);chunk=word}
+          if((chunk+" "+word).trim().length>180){if(chunk)chunks.push(chunk);chunk=word}
           else chunk=(chunk+" "+word).trim();
         }
       }
@@ -245,6 +263,19 @@
       const saudi=voices.find(voice=>/^ar[-_]SA$/i.test(voice.lang));
       return {voice:saudi||voices.find(voice=>/^ar(?:[-_]|$)/i.test(voice.lang))||null,saudi:!!saudi,hasVoices:voices.length>0};
     }
+    function fillVoices(){
+      if(!("speechSynthesis"in window))return;
+      const select=$("ttsVoice"),old=select.value;
+      select.textContent="";select.add(new Option("صوت تلقائي",""));
+      speechSynthesis.getVoices().filter(v=>/^(ar|en|fr)/i.test(v.lang)).forEach(v=>select.add(new Option(v.name+" ("+v.lang+")",v.voiceURI)));
+      select.value=old;
+    }
+    function voiceFor(lang){
+      if(!("speechSynthesis"in window))return null;
+      const list=speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith(lang));
+      return list.find(v=>v.voiceURI===$("ttsVoice").value)||list[0]||null;
+    }
+    const textLang=text=>/[\u0600-\u06FF]/.test(text)?"ar":"en";
     function stopSpeech(){
       tts.generation++;
       tts.active=false;tts.paused=false;tts.chunks=[];tts.chunkIndex=0;
@@ -264,12 +295,42 @@
       if(!current||!pdfDoc)return;
       stopSpeech();
       tts.voice=choice.voice||null;tts.saudiVoice=choice.saudi;tts.network=!choice.voice;
+      if(tts.network&&!confirm("لا يوجد صوت عربي في جهازك. سيُرسل نص الصفحات إلى خدمة Google عبر الإنترنت لقراءته. هل توافق؟"))return;
       tts.active=true;tts.paused=false;tts.emptyPages=0;
       tts.pageIndex=bookFlip?bookFlip.getCurrentPageIndex():pageNo;
       tts.generation++;
       $("ttsControls").hidden=false;$("ttsStart").disabled=true;$("ttsStart").textContent="🔊 يقرأ الآن";
       $("ttsStatus").textContent=tts.network?"الصوت السحابي العربي — لا يحتاج صوتاً مثبتاً":(choice.saudi?"الصوت: العربية السعودية":"الصوت: العربية المتاحة على الجهاز");
       readSpeechPage(tts.generation,tts.pageIndex);
+    }
+    let ocrLoading=null,ocrProgress=()=>{};
+    const ocrCache=new Map();
+    function loadOcr(){
+      return ocrLoading||(ocrLoading=(async()=>{
+        if(!window.Tesseract)await new Promise((resolve,reject)=>{
+          const script=document.createElement("script");
+          script.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+          script.crossOrigin="anonymous";script.onload=resolve;script.onerror=()=>{script.remove();reject(new Error("ocr"))};
+          document.head.appendChild(script);
+        });
+        return Tesseract.createWorker(["ara","eng"],1,{logger:m=>{if(m.status==="recognizing text")ocrProgress(m.progress)}});
+      })().catch(error=>{ocrLoading=null;throw error}));
+    }
+    async function ocrPage(page,index,generation){
+      const key=current.id+"|"+index;
+      if(ocrCache.has(key))return ocrCache.get(key);
+      $("ttsStatus").textContent="صفحة مصوّرة: جارٍ تجهيز التعرف على النص…";
+      const worker=await loadOcr();
+      if(generation!==tts.generation)return "";
+      const base=page.getViewport({scale:1}),viewport=page.getViewport({scale:Math.min(1800/base.width,Math.sqrt(6000000/(base.width*base.height)))});
+      const canvas=document.createElement("canvas");
+      canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+      await page.render({canvasContext:canvas.getContext("2d",{alpha:false}),viewport}).promise;
+      ocrProgress=p=>{if(generation===tts.generation)$("ttsStatus").textContent="التعرف على صفحة "+(index+1)+": "+Math.round(p*100)+"٪"};
+      const {data}=await worker.recognize(canvas);
+      canvas.width=canvas.height=1;
+      const text=data.text.replace(/[ \t]+/g," ").trim();
+      ocrCache.set(key,text);return text;
     }
     async function readSpeechPage(generation,index){
       if(!tts.active||generation!==tts.generation)return;
@@ -285,17 +346,22 @@
         const page=await pdfDoc.getPage(index+1);
         const content=await page.getTextContent();
         if(generation!==tts.generation)return;
-        const text=content.items.filter(item=>typeof item.str==="string")
+        let text=content.items.filter(item=>typeof item.str==="string")
           .map(item=>item.str+(item.hasEOL?"\n":" "))
           .join("")
-          .normalize("NFC")
+          .normalize("NFKC")
           .replace(/[ \t]+/g," ")
           .replace(/ *\n */g,"\n")
           .trim();
+        if(text.length<20){
+          text=(await ocrPage(page,index,generation))||text;
+          if(generation!==tts.generation)return;
+        }
         tts.chunks=splitSpeechText(text);
       }catch(error){
         console.error("تعذّر استخراج نص الصفحة للقراءة",error);
-        stopSpeech();toast("تعذّر استخراج نص هذه الصفحة");return;
+        if(generation!==tts.generation)return;
+        stopSpeech();toast("تعذّر استخراج النص. الكتب المصوّرة تحتاج إنترنت في أول مرة.");return;
       }
       if(!tts.chunks.length){
         tts.emptyPages++;
@@ -307,11 +373,12 @@
       tts.emptyPages=0;speakSpeechChunk(generation);
     }
     function speakSpeechChunk(generation){
-      if(!tts.active||tts.paused||generation!==tts.generation)return;
+      if(!tts.active||tts.paused||generation!==tts.generation||!tts.chunks.length)return;
       if(tts.chunkIndex>=tts.chunks.length){
         readSpeechPage(generation,tts.pageIndex+1);return;
       }
-      if(tts.network){
+      const lang=textLang(tts.chunks[tts.chunkIndex]),voice=voiceFor(lang);
+      if(tts.network&&!(lang==="en"&&voice)){
         playNetworkSpeechChunk(generation);
         return;
       }
@@ -321,8 +388,8 @@
         return;
       }
       const utterance=new SpeechSynthesisUtterance(tts.chunks[tts.chunkIndex]);
-      utterance.lang=tts.saudiVoice?tts.voice.lang:"ar-SA";
-      if(tts.voice)utterance.voice=tts.voice;
+      utterance.lang=voice?voice.lang:(lang==="ar"?"ar-SA":"en-US");
+      if(voice)utterance.voice=voice;
       utterance.rate=tts.rate;
       utterance.onend=()=>{
         if(!tts.active||generation!==tts.generation)return;
@@ -344,7 +411,7 @@
       const params=new URLSearchParams({
         ie:"UTF-8",
         q:text,
-        tl:"ar-SA",
+        tl:textLang(text),
         client:"tw-ob",
         textlen:String(text.length),
         total:String(tts.chunks.length)
@@ -426,6 +493,9 @@
       }catch(error){console.warn("تعذّر استخراج فهرس الكتاب",error)}
       return result;
     }
+    function askPassword(task){
+      return update=>{const p=prompt("هذا الملف محمي. أدخل كلمة المرور:");if(p===null)task.destroy();else update(p)};
+    }
     async function addFiles(files){
       if(!window.pdfjsLib||!window.St?.PageFlip){
         toast("لم تُحمّل أدوات قراءة PDF. حدّث الصفحة ثم حاول مجدداً.");
@@ -443,16 +513,19 @@
           if(books.some(b=>b.id===id)){toast("«"+file.name+"» موجود مسبقاً في المكتبة");continue}
           let doc;
           try{
+            if(file.size>300*1024*1024){toast("الملف أكبر من 300 م.ب: "+file.name);continue}
             const data=await file.arrayBuffer();
-            doc=await pdfjsLib.getDocument({
+            const task=pdfjsLib.getDocument({
               data:new Uint8Array(data.slice(0)),
               cMapUrl:"vendor/pdfjs/cmaps/",
               cMapPacked:true,
               standardFontDataUrl:"vendor/pdfjs/standard_fonts/",
               disableFontFace:false,
               useSystemFonts:false,
-              fontExtraProperties:true
-            }).promise;
+              fontExtraProperties:true,isEvalSupported:false
+            });
+            task.onPassword=askPassword(task);
+            doc=await task.promise;
             const first=await doc.getPage(1),base=first.getViewport({scale:1});
             const coverScale=700/base.width,coverViewport=first.getViewport({scale:coverScale});
             const coverCanvas=document.createElement("canvas");
@@ -464,7 +537,8 @@
             const title=(metadata?.info?.Title||"").trim();
             const book={id,name:file.name.replace(/\.pdf$/i,""),title,pages:doc.numPages,cover,file:data,outline,saved:Date.now(),size:file.size};
             await saveBook(book);books.push(book);added++;
-          }finally{if(doc)await doc.destroy()}
+          }catch(error){console.error(error);toast(error?.name==="QuotaExceededError"?"مساحة الجهاز لا تكفي: "+file.name:"تعذّرت إضافة: "+file.name)}
+          finally{if(doc)await doc.destroy()}
         }
         await renderLibrary();
         if(added)toast("أُضيف "+added+" كتاب إلى مكتبتك، وأصبح محفوظاً على هذا الجهاز");
@@ -473,15 +547,29 @@
         toast(error?.name==="QuotaExceededError"?"مساحة الجهاز لا تكفي لحفظ الكتاب. أفرغ بعض المساحة ثم أعد المحاولة.":"تعذّرت إضافة الكتاب. تأكد أن PDF سليم وغير محمي بكلمة مرور.");
       }finally{$("pick").disabled=false;$("status").textContent=""}
     }
+    let lang="ar";
+    try{lang=localStorage.getItem("lang")||(navigator.language.startsWith("ar")?"ar":"en")}catch(e){}
+    const L=(ar,en)=>lang==="en"?en:ar;
+    function applyLang(){
+      document.documentElement.lang=lang;
+      document.documentElement.dir=document.documentElement.style.direction=L("rtl","ltr");
+      $("lang").textContent=L("English","العربية");
+      document.querySelector("header p").textContent=L("مكتبتك الخاصة — أضف كتب PDF واقرأها كأنها بين يديك","Your private library: add PDF books and read them like real ones");
+      document.querySelector(".toolbar h2").textContent=L("مكتبتي","My library");
+      $("pick").textContent=L("＋ إضافة كتب","＋ Add books");
+      document.querySelector(".privacy-note").textContent=L("كتبك وموضع قراءتك تبقى على هذا الجهاز وفي هذا المتصفح فقط.","Your books and reading position stay in this browser on this device.");
+      $("close").textContent=L("المكتبة","Library");
+      $("prev").textContent=L("‹ السابقة","‹ Previous");$("next").textContent=L("التالية ›","Next ›");
+    }
     function renderLibrary(){
       coverUrls.forEach(URL.revokeObjectURL);coverUrls.clear();
       const grid=$("grid");grid.textContent="";
       if(!books.length){
         const empty=document.createElement("div");empty.className="empty";
-        const b=document.createElement("b");b.textContent="مكتبتك بانتظار أول كتاب";
+        const b=document.createElement("b");b.textContent=L("مكتبتك بانتظار أول كتاب","Your library is waiting for its first book");
         const icon=document.createElement("div");icon.style.cssText="font-size:44px;margin-bottom:8px";
         icon.textContent="📚";
-        empty.append(icon,b,document.createTextNode("اضغط «إضافة كتب» واختر ملف PDF — كتبك تبقى محفوظة على جهازك."));
+        empty.append(icon,b,document.createTextNode(L("اضغط «إضافة كتب» واختر ملف PDF","Tap “Add books” and choose a PDF")));
         grid.appendChild(empty);return;
       }
       books.sort((a,b)=>(b.saved||0)-(a.saved||0));
@@ -498,10 +586,10 @@
         cover.onclick=()=>openBook(book);
         const info=document.createElement("div");info.className="info";
         const title=document.createElement("div");title.className="title";title.dir="auto";title.textContent=book.title||book.name;
-        const meta=document.createElement("div");meta.className="meta";meta.textContent=book.pages+" صفحة · "+formatSize(book.size||book.file.byteLength);
+        const meta=document.createElement("div");meta.className="meta";meta.textContent=book.pages+L(" صفحة · "," pages · ")+formatSize(book.size||book.file.byteLength);
         const actions=document.createElement("div");actions.className="card-actions";
-        const read=document.createElement("button");read.className="btn soft";read.textContent="متابعة القراءة";read.onclick=()=>openBook(book);
-        const del=document.createElement("button");del.className="delete";del.textContent="حذف";
+        const read=document.createElement("button");read.className="btn soft";read.textContent=L("متابعة القراءة","Read");read.onclick=()=>openBook(book);
+        const del=document.createElement("button");del.className="delete";del.textContent=L("حذف","Delete");
         del.onclick=async()=>{
           if(!confirm("حذف «"+book.name+"» من هذا الجهاز؟"))return;
           try{await removeBook(book.id);books=books.filter(b=>b.id!==book.id);await renderLibrary()}
@@ -581,7 +669,7 @@
         if(current!==book||pdfDoc!==doc||renderToken!==generation){page.cleanup();return}
         renderedPages.add(index);page.cleanup();
       })().catch(error=>{console.error("تعذّر رسم صفحة PDF",index+1,error);throw error})
-        .finally(()=>pageTasks.delete(index));
+        .finally(()=>{if(renderToken===generation)pageTasks.delete(index)});
       pageTasks.set(index,task);return task;
     }
     async function renderNearby(index){
@@ -604,9 +692,28 @@
         const page=document.createElement("div");page.className="pdf-page";page.dataset.page=String(i);
         if(i===0)page.dataset.density="hard";
         const canvas=document.createElement("canvas");canvas.width=1;canvas.height=1;canvas.setAttribute("aria-label","صفحة "+(i+1));page.appendChild(canvas);
-        fragment.appendChild(page);
+        if(isRtl())fragment.prepend(page);else fragment.appendChild(page);
       }
+      if(isRtl()&&current.pages%2){const blank=document.createElement("div");blank.className="pdf-page";fragment.prepend(blank)}
       root.appendChild(fragment);
+    }
+    function isRtl(){try{return localStorage.getItem("dir:"+current.id)!=="ltr"}catch(e){return true}}
+    function adaptFlip(flip,total,pages,rtl){
+      const dom=p=>rtl?total-1-p:p;
+      return {
+        rtl,
+        getCurrentPageIndex(){
+          const d=flip.getCurrentPageIndex();
+          if(!rtl)return d;
+          const spread=flip.getOrientation()==="landscape"&&d>0&&d+1<total;
+          return Math.max(0,Math.min(pages-1,total-(spread?2:1)-d));
+        },
+        getOrientation:()=>flip.getOrientation(),
+        turnToPage:p=>flip.turnToPage(dom(p)),
+        flipNext:()=>rtl?flip.flipPrev():flip.flipNext(),
+        flipPrev:()=>rtl?flip.flipNext():flip.flipPrev(),
+        destroy:()=>flip.destroy()
+      };
     }
     async function buildFlipBook(startIndex){
       if(!current||!pdfDoc)return;
@@ -625,16 +732,19 @@
       await Promise.all([renderPdfPage(startIndex),renderPdfPage(startIndex+1).catch(()=>{})]);
       if(generation!==renderToken||!current)return;
       try{
-        bookFlip=new St.PageFlip(root,{
-          width,height,size:"fixed",startPage:startIndex,showCover:true,usePortrait:true,
+        const rtl=isRtl(),total=root.querySelectorAll(".pdf-page").length;
+        const flip=new St.PageFlip(root,{
+          width,height,size:"fixed",startPage:rtl?total-1-startIndex:startIndex,showCover:true,usePortrait:true,
           autoSize:false,maxShadowOpacity:.42,drawShadow:true,flippingTime:650,
           mobileScrollSupport:false,clickEventForward:true,disableFlipByClick:false,
           useMouseEvents:true
         });
-        bookFlip.loadFromHTML(root.querySelectorAll(".pdf-page"));
-        bookFlip.on("flip",event=>{
-          const index=Number.isInteger(event.data)?event.data:bookFlip.getCurrentPageIndex();
-          if(tts.active&&index!==tts.pageIndex)stopSpeech();
+        flip.loadFromHTML(root.querySelectorAll(".pdf-page"));
+        bookFlip=adaptFlip(flip,total,current.pages,rtl);
+        flip.on("flip",()=>{
+          if(!bookFlip)return;
+          const index=bookFlip.getCurrentPageIndex();
+          if(tts.active&&index!==tts.pageIndex&&!(bookFlip.getOrientation()==="landscape"&&tts.pageIndex===index+1))stopSpeech();
           savePosition(index);renderNearby(index);
           if(!$("tocPanel").hidden)renderPageGrid(index);
         });
@@ -655,19 +765,25 @@
       $("readTitle").textContent=book.title||book.name;
       $("tocPanel").hidden=true;
       try{
-        pdfDoc=await pdfjsLib.getDocument({
+        const task=pdfjsLib.getDocument({
           data:new Uint8Array(book.file.slice(0)),
           cMapUrl:"vendor/pdfjs/cmaps/",cMapPacked:true,
           standardFontDataUrl:"vendor/pdfjs/standard_fonts/",
           disableFontFace:false,
           useSystemFonts:false,
-          fontExtraProperties:true
-        }).promise;
+          fontExtraProperties:true,isEvalSupported:false
+        });
+        task.onPassword=askPassword(task);
+        const opened=await task.promise;
+        if(current!==book){opened.destroy();return}
+        pdfDoc=opened;
         const first=await pdfDoc.getPage(1),view=first.getViewport({scale:1});
+        if(current!==book)return;
         current.ratio=view.height/view.width;
         await buildFlipBook(pageNo);
         document.activeElement?.blur();
       }catch(error){
+        if(current!==book)return;
         console.error("تعذّر فتح ملف PDF",error);
         toast(error?.name==="PasswordException"?"هذا الملف محمي بكلمة مرور ولا يمكن فتحه الآن.":"تعذّر فتح الملف. قد يكون تالفاً أو محمياً بكلمة مرور.");
         closeReader();
@@ -785,6 +901,13 @@
     $("file").onchange=event=>{const files=Array.from(event.target.files||[]);event.target.value="";addFiles(files)};
     $("close").onclick=closeReader;
     $("tocButton").onclick=openToc;
+    $("dirButton").onclick=()=>{
+      if(!current||!pdfDoc)return;
+      const index=pageNo,rtl=!isRtl();
+      try{localStorage.setItem("dir:"+current.id,rtl?"rtl":"ltr")}catch(e){}
+      stopSpeech();buildFlipBook(index);
+      toast(rtl?"التقليب: من اليمين إلى اليسار":"التقليب: من اليسار إلى اليمين");
+    };
     $("closeToc").onclick=()=>$("tocPanel").hidden=true;
     $("prev").onclick=()=>bookFlip?.flipPrev();
     $("next").onclick=()=>bookFlip?.flipNext();
@@ -793,6 +916,12 @@
     $("ttsStart").onclick=startSpeech;
     $("ttsToggle").onclick=toggleSpeech;
     $("ttsRate").onclick=changeSpeechRate;
+    fillVoices();
+    window.speechSynthesis?.addEventListener?.("voiceschanged",fillVoices);
+    $("ttsVoice").onchange=()=>{
+      if(!tts.active||tts.paused)return;
+      stopSpeech();startSpeech();
+    };
     $("ttsStop").onclick=()=>{stopSpeech();toast("توقفت القراءة الصوتية")};
     $("quickJump").onsubmit=event=>{event.preventDefault();const page=Number($("pageInput").value);if(page>=1&&page<=current.pages)jumpToPage(page-1);else toast("أدخل رقماً بين 1 و"+current.pages)};
     $("tocJump").onsubmit=event=>{event.preventDefault();const page=Number($("tocPage").value);if(page>=1&&page<=current.pages)jumpToPage(page-1);else toast("أدخل رقماً بين 1 و"+current.pages)};
@@ -802,20 +931,26 @@
     };
     document.addEventListener("keydown",event=>{
       if(!current)return;
+      if(event.key!=="Escape"&&event.target.matches?.("input"))return;
       if(event.key==="Escape"){
         if(!$("tocPanel").hidden)$("tocPanel").hidden=true;
         else closeReader();
-      }else if(event.key==="ArrowLeft")bookFlip?.flipNext();
-      else if(event.key==="ArrowRight")bookFlip?.flipPrev();
+      }else if(event.key==="ArrowLeft")bookFlip?.[bookFlip.rtl?"flipNext":"flipPrev"]();
+      else if(event.key==="ArrowRight")bookFlip?.[bookFlip.rtl?"flipPrev":"flipNext"]();
       else if(event.key==="+"||event.key==="=")setPageZoom(zoomScale+.25);
       else if(event.key==="-"||event.key==="_" )setPageZoom(zoomScale-.25);
     });
+    let lastW=innerWidth,lastH=innerHeight;
     window.addEventListener("resize",()=>{
       if(!current||!pdfDoc)return;
+      if(innerWidth===lastW&&Math.abs(innerHeight-lastH)<120)return;
+      lastW=innerWidth;lastH=innerHeight;
       clearTimeout(resizeTimer);
       resizeTimer=setTimeout(()=>buildFlipBook(pageNo),180);
     });
     initPinchZoom();
+    $("lang").onclick=()=>{lang=L("en","ar");try{localStorage.setItem("lang",lang)}catch(e){}applyLang();if(db)renderLibrary()};
+    applyLang();
     openDB().then(async value=>{db=value;books=await getBooks();renderLibrary()})
       .catch(error=>{console.error(error);toast("تعذّر فتح مساحة حفظ الكتب على هذا الجهاز")});
     if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(error=>console.warn("تعذّر تحديث التطبيق دون إنترنت",error));
