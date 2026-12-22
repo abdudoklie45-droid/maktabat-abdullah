@@ -1,6 +1,10 @@
-const CACHE = "maktaba-v13";
-const CORE = ["./", "index.html", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png", "vendor/fonts/cairo/cairo-400.woff2", "vendor/fonts/cairo/cairo-700.woff2", "vendor/fonts/aref-ruqaa/aref-400.woff2", "vendor/fonts/aref-ruqaa/aref-700.woff2", "vendor/fonts/amiri/amiri-400.woff", "vendor/fonts/amiri/amiri-700.woff", "vendor/fonts/noto-naskh-arabic-400.woff", "vendor/fonts/noto-naskh-arabic-700.woff", "vendor/pdfjs/pdf.min.js", "vendor/pdfjs/pdf.worker.min.js", "vendor/page-flip/page-flip.browser.js"];
-const CDN = [];
+const CACHE = "maktaba-v2";
+const CORE = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png"];
+const CDN = [
+  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",
+  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js",
+  "https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"
+];
 const HOSTS = /(^|\.)(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)$/;
 
 self.addEventListener("install", e => {
