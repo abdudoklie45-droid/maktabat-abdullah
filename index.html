@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>مكتبة عبد الله – حوّل PDF إلى كتاب</title>
-<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--desk:#f5f6f8;--desk2:#e6e9ef;--card:#fff;--ink:#1b1f2a;--muted:#6a7080;--accent:#3b5bdb;--btn-text:#fff;--shadow:0 1px 2px rgba(20,24,40,.06),0 8px 22px rgba(20,24,40,.07);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{color-scheme:light;--desk:#f4f8f6;--desk2:#e4ebe7;--card:#fff;--ink:#1b1f2a;--muted:#6a7080;--accent:#0f7a5c;--btn-text:#fff;--shadow:0 1px 2px rgba(20,24,40,.06),0 8px 22px rgba(20,24,40,.07);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{background:var(--desk);color:var(--ink);font-family:'Readex Pro',system-ui,sans-serif;display:flex;flex-direction:column}
+body{background:var(--desk);color:var(--ink);font-family:'Tajawal',system-ui,sans-serif;display:flex;flex-direction:column}
 header{padding:22px 20px 0;width:100%;max-width:600px;margin:0 auto}
 h1{font-size:1.6rem;margin:0;font-weight:700;letter-spacing:-.01em}
 header p{margin:4px 0 0;color:var(--muted);font-size:.9rem;font-weight:300}
 main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;padding:12px 16px 24px}
 body.reading header{display:none}
 body.reading main{padding:0 4px}
-.btn{display:inline-block;background:var(--accent);color:var(--btn-text);border:0;border-radius:12px;padding:10px 20px;font:500 .95rem 'Readex Pro',system-ui,sans-serif;cursor:pointer}
+.btn{display:inline-block;background:var(--accent);color:var(--btn-text);border:0;border-radius:12px;padding:10px 20px;font:500 .95rem 'Tajawal',system-ui,sans-serif;cursor:pointer}
 .btn.alt{background:var(--desk2);color:var(--ink)}
 .btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .btn:disabled{opacity:.35;cursor:default}
@@ -38,7 +38,7 @@ body.reading main{padding:0 4px}
 .cmeta{font-size:.75rem;color:var(--muted);line-height:1.6}
 .bar2{height:5px;border-radius:3px;background:var(--desk2);overflow:hidden}
 .bar2 i{display:block;height:100%;background:var(--accent);border-radius:3px;width:0}
-.cdel{align-self:flex-start;background:none;border:0;padding:2px 0;color:var(--muted);font:300 .75rem 'Readex Pro',system-ui,sans-serif;cursor:pointer}
+.cdel{align-self:flex-start;background:none;border:0;padding:2px 0;color:var(--muted);font:300 .75rem 'Tajawal',system-ui,sans-serif;cursor:pointer}
 .cdel.sure{color:#c92a2a;font-weight:500}
 .empty{text-align:center;color:var(--muted);padding:56px 16px;line-height:1.9}
 .empty b{display:block;font-size:1.05rem;color:var(--ink);margin-bottom:6px}
@@ -57,10 +57,10 @@ body.reading main{padding:0 4px}
 nav{display:none;direction:ltr;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:8px 8px 10px;width:100%;background:var(--card);border-top:1px solid var(--desk2)}
 nav .btn{padding:9px 13px;min-width:40px;background:var(--desk2);color:var(--ink)}
 #count{min-width:70px;text-align:center;font-variant-numeric:tabular-nums}
-#again{background:none;color:var(--muted);border:0;font:300 .85rem 'Readex Pro',system-ui,sans-serif;text-decoration:underline;cursor:pointer}
+#again{background:none;color:var(--muted);border:0;font:300 .85rem 'Tajawal',system-ui,sans-serif;text-decoration:underline;cursor:pointer}
 #reader{display:flex;align-items:center;gap:8px;direction:rtl;width:100%;padding:8px 12px;background:var(--card);border-top:1px solid var(--desk2);font-size:.85rem}
 #reader[hidden]{display:none}
-#reader button{border:0;border-radius:10px;background:var(--desk2);color:var(--ink);padding:8px 12px;font:500 .85rem 'Readex Pro',system-ui,sans-serif;cursor:pointer}
+#reader button{border:0;border-radius:10px;background:var(--desk2);color:var(--ink);padding:8px 12px;font:500 .85rem 'Tajawal',system-ui,sans-serif;cursor:pointer}
 #reader #rinfo{flex:1;color:var(--muted);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 nav #rdbtn.on{background:var(--accent);color:#fff}
 #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);transform:translateX(-50%);width:max-content;max-width:90%;background:#1b1f2a;color:#fff;padding:10px 16px;border-radius:12px;font-size:.85rem;line-height:1.7;z-index:30;text-align:center}
@@ -72,8 +72,37 @@ nav #rdbtn.on{background:var(--accent);color:#fff}
 #txtp .acts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 #tbody{flex:1;min-height:0;overflow:auto;background:var(--card);border-radius:14px;padding:6px 4px;box-shadow:var(--shadow);user-select:text;-webkit-user-select:text}
 .ln{padding:9px 12px;line-height:2;font-size:1.05rem;border-radius:8px;cursor:pointer}
-.ln.sel{background:#dbe4ff}
+.ln.sel{background:#d4f0e3}
 .tmsg{padding:28px 16px;color:var(--muted);text-align:center;line-height:1.9}
+svg.ink{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+svg.ink path{fill:none;stroke-linecap:round;stroke-linejoin:round;mix-blend-mode:multiply}
+#inkcap{position:absolute;inset:0;z-index:6;touch-action:none;cursor:crosshair;display:none}
+body.inking #inkcap{display:block}
+#inkbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;direction:rtl;width:100%;padding:8px 10px;background:var(--card);border-top:1px solid var(--desk2)}
+#inkbar[hidden]{display:none}
+#inkbar button{border:0;border-radius:999px;background:var(--desk2);color:var(--ink);min-width:36px;height:34px;padding:0 12px;font:500 .8rem 'Tajawal',system-ui,sans-serif;cursor:pointer}
+#inkbar .sw{width:32px;min-width:32px;height:32px;padding:0;border:3px solid #fff;box-shadow:0 0 0 1px var(--desk2)}
+#inkbar .sw.on{box-shadow:0 0 0 3px var(--accent)}
+#inkbar button.on{background:var(--accent);color:#fff}
+nav .btn.on{background:var(--accent);color:#fff}
+#tbody .ln{font-size:calc(var(--tf,1.05) * 1rem);line-height:2}
+header.top{max-width:none;margin:0;padding:10px 16px;background:#fff;border-bottom:1px solid #e3ebe7;display:flex;align-items:center;justify-content:center;position:sticky;top:0;z-index:5}
+body.reading header.top{display:none}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--accent);font-size:1.2rem}
+.hero{margin:6px 0 20px;padding:28px 18px 20px;background:linear-gradient(180deg,#dff5ec 0%,#f1f8ec 55%,#fff3dc 100%);text-align:center;border-radius:26px}
+.hero h1{font-size:2rem;font-weight:800;margin:0 0 8px;color:#10261f}
+.hero p{margin:0 0 18px;color:#52665e;font-size:.95rem;line-height:1.8}
+.search{display:flex;align-items:center;background:#fff;border:1.5px solid #c9e0d5;border-radius:999px;padding:5px 16px 5px 6px;margin-bottom:12px;box-shadow:0 4px 14px rgba(15,122,92,.08)}
+.search input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:500 1rem 'Tajawal',system-ui,sans-serif;color:var(--ink);padding:10px 4px;text-align:right}
+.search button{width:44px;height:44px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:1.05rem;cursor:pointer;flex:none}
+.hbtns{display:flex;gap:10px}
+.hbtns .btn{flex:1;border-radius:999px;padding:13px 10px;font-weight:700;font-size:1rem}
+#pick{box-shadow:0 6px 16px rgba(15,122,92,.25)}
+.btn.out{background:#fff;color:var(--accent);border:1.5px solid #c9e0d5;box-shadow:none}
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:6px 2px 12px}
+.sec h2{margin:0;font-size:1.2rem;font-weight:800}
+#cnt{color:var(--muted);font-size:.85rem}
+.card{border-radius:18px}
 #toc{position:fixed;inset:0;z-index:20;background:var(--desk);color:var(--ink);overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px calc(env(safe-area-inset-bottom,0px) + 16px);direction:rtl}
 #toc[hidden]{display:none}
 #toc .bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
@@ -81,23 +110,28 @@ nav #rdbtn.on{background:var(--accent);color:#fff}
 #toc h3{margin:18px 0 8px;font-size:.95rem;font-weight:500;color:var(--muted)}
 #toc .go{display:flex;gap:8px}
 #toc input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid var(--desk2);background:var(--card);color:var(--ink);font:inherit}
-.toc-item{display:block;width:100%;text-align:right;background:none;border:0;border-top:1px solid var(--desk2);padding:10px 0;color:var(--ink);font:300 .95rem 'Readex Pro',system-ui,sans-serif;cursor:pointer}
+.toc-item{display:block;width:100%;text-align:right;background:none;border:0;border-top:1px solid var(--desk2);padding:10px 0;color:var(--ink);font:300 .95rem 'Tajawal',system-ui,sans-serif;cursor:pointer}
 .toc-item span{float:left;color:var(--muted);direction:ltr}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;direction:ltr}
-.chip{border:1px solid var(--desk2);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:300 .8rem 'Readex Pro',system-ui,sans-serif;cursor:pointer}
+.chip{border:1px solid var(--desk2);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:300 .8rem 'Tajawal',system-ui,sans-serif;cursor:pointer}
 .chip.on,.pn.cur{background:var(--accent);color:#fff;border-color:var(--accent)}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px;direction:ltr}
-.pn{padding:11px 0;border-radius:10px;border:1px solid var(--desk2);background:var(--card);color:var(--ink);font:500 .85rem 'Readex Pro',system-ui,sans-serif;cursor:pointer}
+.pn{padding:11px 0;border-radius:10px;border:1px solid var(--desk2);background:var(--card);color:var(--ink);font:500 .85rem 'Tajawal',system-ui,sans-serif;cursor:pointer}
 </style>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#3b5bdb">
+<meta name="theme-color" content="#0f7a5c">
 <link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
-<header><h1>مكتبة عبد الله</h1><p>تصفّح ملفات PDF كأنها كتب حقيقية</p></header>
+<header class="top"><span class="brand"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg>مكتبة عبد الله</span></header>
 <main>
   <div id="drop">
-    <div class="libhead"><h2>مكتبتي</h2><button class="btn" id="pick">+ إضافة كتب</button></div>
+    <section class="hero">
+      <h1>مكتبة عبد الله</h1>
+      <p>اقرأ ملفات PDF كأنها كتب حقيقية، وتبقى معك على جهازك</p>
+      <div class="search"><input id="q" type="search" placeholder="ابحث في مكتبتك عن كتاب…" autocomplete="off"><button id="qb" aria-label="بحث">🔍</button></div>
+      <div class="hbtns"><button class="btn" id="pick">+ إضافة كتب</button><button class="btn out" id="dedupe2">حذف المكرر</button></div>
+    </section>
     <input type="file" id="file" accept="application/pdf" multiple hidden>
     <div id="dl" hidden>
       <div id="dlt"></div>
@@ -105,6 +139,7 @@ nav #rdbtn.on{background:var(--accent);color:#fff}
       <div class="row"><span>اترك الشاشة مفتوحة حتى يكتمل التحميل</span><button class="btn alt" id="dlx">إيقاف</button></div>
     </div>
     <div id="status" role="status"></div>
+    <div class="sec"><h2>مكتبتي</h2><span id="cnt"></span></div>
     <div id="lib"></div>
     <button class="cdel" id="dedupe" style="margin:14px auto 0;display:block">حذف الكتب المكررة الآن</button>
     <p class="note">يُحمَّل الكتاب كاملاً إلى جهازك عند إضافته، ثم تقرؤه دون رسم أو انتظار.<br>الملفات لا تُرفع إلى أي مكان.</p>
@@ -118,6 +153,18 @@ nav #rdbtn.on{background:var(--accent);color:#fff}
     <button id="rrate" aria-label="السرعة">1×</button>
     <button id="rstop">إيقاف</button>
   </div>
+  <div id="inkbar" hidden>
+    <button class="sw on" data-c="#ffd60a" style="background:#ffd60a" aria-label="أصفر"></button>
+    <button class="sw" data-c="#34c759" style="background:#34c759" aria-label="أخضر"></button>
+    <button class="sw" data-c="#ff6bb5" style="background:#ff6bb5" aria-label="وردي"></button>
+    <button class="sw" data-c="#4da3ff" style="background:#4da3ff" aria-label="أزرق"></button>
+    <button class="sw" data-c="#ff9f0a" style="background:#ff9f0a" aria-label="برتقالي"></button>
+    <button id="iw">متوسط</button>
+    <button id="ier">ممحاة</button>
+    <button id="iun">تراجع</button>
+    <button id="iclr">مسح الصفحة</button>
+    <button id="idone">تم</button>
+  </div>
   <nav id="nav">
     <button class="btn" id="prev" aria-label="الصفحة السابقة">‹</button>
     <span id="count"></span>
@@ -125,6 +172,7 @@ nav #rdbtn.on{background:var(--accent);color:#fff}
     <button class="btn" id="zout" aria-label="تصغير">−</button>
     <button class="btn" id="zin" aria-label="تكبير">+</button>
     <button class="btn" id="tocb" aria-label="الفهرس">☰</button>
+    <button class="btn" id="inkb" aria-label="القلم">✏️</button>
     <button class="btn" id="cpbtn" aria-label="نسخ نص الصفحة">📋</button>
     <button class="btn" id="rdbtn" aria-label="القراءة الصوتية">🔊</button>
     <button id="again" hidden>المكتبة</button>
@@ -136,6 +184,8 @@ nav #rdbtn.on{background:var(--accent);color:#fff}
   <div class="bar"><h2 id="thead"></h2><button class="btn alt" id="tclose">إغلاق</button></div>
   <div class="acts">
     <button class="btn" id="tcopy">نسخ</button>
+    <button class="btn alt" id="tfm" aria-label="تصغير الخط">A−</button>
+    <button class="btn alt" id="tfp" aria-label="تكبير الخط">A+</button>
     <button class="btn alt" id="tall">تحديد الكل</button>
     <button class="btn alt" id="tprev">الصفحة السابقة</button>
     <button class="btn alt" id="tnext">الصفحة التالية</button>
@@ -157,12 +207,13 @@ function say(m){ const t = $("toast"); t.textContent = m; t.hidden = false; clea
 /* ---------- التخزين: books (بيانات) + pages (صور ونصوص) + files (الملف الأصلي مؤقتاً) ---------- */
 function getdb(){
   return dbp || (dbp = new Promise((res, rej) => {
-    const r = indexedDB.open("flipbooks", 2);
+    const r = indexedDB.open("flipbooks", 3);
     r.onupgradeneeded = () => {
       const d = r.result;
       if (!d.objectStoreNames.contains("books")) d.createObjectStore("books", { keyPath: "id" });
       if (!d.objectStoreNames.contains("pages")) d.createObjectStore("pages", { keyPath: "k" });
       if (!d.objectStoreNames.contains("files")) d.createObjectStore("files", { keyPath: "id" });
+      if (!d.objectStoreNames.contains("ink")) d.createObjectStore("ink", { keyPath: "id" });
     };
     r.onsuccess = () => res(r.result); r.onerror = () => { dbp = null; rej(r.error); };
   }));
@@ -349,14 +400,18 @@ async function renderLibrary(){
   let all = [];
   try { all = await tx("readonly", s => s.getAll()) || []; } catch (e) {}
   if (my !== renderId) return;
-  coverUrls.forEach(u => URL.revokeObjectURL(u)); coverUrls = []; lib.textContent = "";
+  coverUrls.forEach(u => URL.revokeObjectURL(u)); coverUrls = []; lib.textContent = ""; $("cnt").textContent = "";
   if (!all.length) {
     const e = document.createElement("div"); e.className = "empty";
     const b = document.createElement("b"); b.textContent = "مكتبتك فارغة";
     e.append(b, document.createTextNode("اضغط «إضافة كتب» واختر ملف PDF أو أكثر لتبدأ القراءة")); lib.appendChild(e); return;
   }
   const grid = document.createElement("div"); grid.className = "lib-grid";
-  all.sort((a, b) => b.saved - a.saved).forEach(rec => {
+  const qv = (($("q") && $("q").value) || "").trim().toLowerCase();
+  const shown = all.filter(r => !qv || String(r.name).toLowerCase().includes(qv));
+  $("cnt").textContent = shown.length + (qv ? " من " + all.length : "") + " كتاب";
+  if (qv && !shown.length) { const e = document.createElement("div"); e.className = "empty"; e.textContent = "لا توجد نتائج لبحثك"; lib.appendChild(e); return; }
+  shown.sort((a, b) => b.saved - a.saved).forEach(rec => {
     const complete = !!rec.blobs || (rec.done || 0) >= rec.n;
     const busy = dlCur && dlCur.rec.id === rec.id;
     let p = 0; try { p = parseInt(localStorage.getItem("pos:" + rec.id)) || 0; } catch (e) {}
@@ -393,7 +448,7 @@ async function renderLibrary(){
 
 /* ---------- القراءة من الصور المحفوظة على الجهاز ---------- */
 function disposeBook(){
-  stopRead();
+  stopRead(); setInk(false);
   if (flip) { try { flip.destroy(); } catch (e) {} flip = null; }
   if (cur) { cur.gen++; cur.cache.forEach(u => URL.revokeObjectURL(u)); cur = null; }
 }
@@ -459,6 +514,7 @@ function onPage(){
 }
 function buildBook(start){
   const stage = $("stage"), book = $("book"), n = cur.n;
+  const zw0 = $("zw"); if (zw0 && !$("inkcap")) { const c0 = document.createElement("div"); c0.id = "inkcap"; zw0.appendChild(c0); }
   const availW = stage.clientWidth, availH = stage.clientHeight, portrait = availW < 700;
   let pageH = availH - 4, pageW = pageH / cur.ratio;
   const maxW = portrait ? availW - 6 : (availW - 6) / 2;
@@ -481,6 +537,7 @@ function buildBook(start){
   $("tocb").onclick = openToc; $("rdbtn").onclick = startRead; $("cpbtn").onclick = () => { if (flip) showText(flip.getCurrentPageIndex()); };
   setZoom(1); if (!pz) { pz = true; initPinch(); }
   onPage();
+  if (cur.ink) renderAllInk(); else loadInk();
 }
 
 /* ---------- الفهرس ---------- */
@@ -731,6 +788,121 @@ $("rengine").onclick = () => {
 };
 syncEngineUI();
 
+/* ---------- القلم الملوّن الشفاف للملاحظات ---------- */
+const INK = { color: "#ffd60a", wi: 1, erase: false, on: false };
+const INK_W = [{ n: "رفيع", w: 0.008 }, { n: "متوسط", w: 0.02 }, { n: "عريض", w: 0.045 }];
+const NS = "http://www.w3.org/2000/svg";
+let inkTimer = null, drawing = null, clrArmed = false, clrTm;
+const pageDims = () => ({ w: isPortrait ? baseW : baseW / 2, h: baseH });
+function inkSvg(i){
+  const pg = cur && cur.imgs[i] && cur.imgs[i].parentNode; if (!pg) return null;
+  let s = pg.querySelector("svg.ink");
+  if (!s) { s = document.createElementNS(NS, "svg"); s.setAttribute("class", "ink"); s.setAttribute("preserveAspectRatio", "none"); pg.appendChild(s); }
+  const d = pageDims(); s.setAttribute("viewBox", "0 0 " + d.w + " " + d.h);
+  return s;
+}
+const strokePath = (st, d) => "M" + st.p.map(q => (q[0] * d.w).toFixed(1) + " " + (q[1] * d.h).toFixed(1)).join(" L");
+function drawStroke(svg, st){
+  const d = pageDims(), p = document.createElementNS(NS, "path");
+  p.setAttribute("d", strokePath(st, d)); p.setAttribute("stroke", st.c);
+  p.setAttribute("stroke-width", st.w * d.w); p.setAttribute("stroke-opacity", st.o || 0.4);
+  svg.appendChild(p); return p;
+}
+function renderInk(i){ const s = inkSvg(i); if (!s) return; s.textContent = ""; ((cur.ink && cur.ink[i]) || []).forEach(st => drawStroke(s, st)); }
+function renderAllInk(){ if (cur && cur.ink) Object.keys(cur.ink).forEach(k => { if (cur.ink[k] && cur.ink[k].length) renderInk(+k); }); }
+function saveInk(){
+  clearTimeout(inkTimer);
+  inkTimer = setTimeout(() => { if (cur) tx("readwrite", s => s.put({ id: cur.id, d: cur.ink || {} }), "ink").catch(() => say("تعذّر حفظ الملاحظات")); }, 500);
+}
+async function loadInk(){
+  const c = cur; if (!c) return;
+  try { const r = await tx("readonly", s => s.get(c.id), "ink"); c.ink = (r && r.d) || {}; } catch (e) { c.ink = {}; }
+  if (cur === c) renderAllInk();
+}
+function inkTarget(e){
+  const zw = $("zw"); if (!zw || !cur || !flip) return null;
+  const r = zw.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+  if (x < 0 || x > 1 || y < 0 || y > 1) return null;
+  const idx = flip.getCurrentPageIndex();
+  if (isPortrait) return { i: idx, x, y };
+  if (idx === 0) return x >= 0.5 ? { i: 0, x: (x - 0.5) * 2, y } : null;
+  if (x < 0.5) return { i: idx, x: x * 2, y };
+  return idx + 1 < cur.n ? { i: idx + 1, x: (x - 0.5) * 2, y } : null;
+}
+function eraseAt(t){
+  const arr = cur.ink && cur.ink[t.i]; if (!arr || !arr.length) return;
+  const d = pageDims();
+  const keep = arr.filter(st => !st.p.some(q => Math.hypot((q[0] - t.x) * d.w, (q[1] - t.y) * d.h) < 20 + st.w * d.w / 2));
+  if (keep.length !== arr.length) { cur.ink[t.i] = keep; renderInk(t.i); }
+}
+function syncInk(){
+  document.querySelectorAll("#inkbar .sw").forEach(b => b.classList.toggle("on", !INK.erase && b.dataset.c === INK.color));
+  $("ier").classList.toggle("on", INK.erase); $("iw").textContent = INK_W[INK.wi].n;
+}
+function setInk(on){
+  INK.on = on; document.body.classList.toggle("inking", on);
+  $("inkbar").hidden = !on; $("inkb").classList.toggle("on", on); syncInk();
+}
+$("stage").addEventListener("pointerdown", e => {
+  if (!INK.on || e.target.id !== "inkcap" || !e.isPrimary) return;
+  const t = inkTarget(e); if (!t) return;
+  e.preventDefault(); try { e.target.setPointerCapture(e.pointerId); } catch (x) {}
+  cur.ink = cur.ink || {};
+  if (INK.erase) { drawing = { erase: true, i: t.i }; eraseAt(t); return; }
+  const svg = inkSvg(t.i); if (!svg) return;
+  const st = { c: INK.color, w: INK_W[INK.wi].w, o: 0.4, p: [[t.x, t.y]] };
+  drawing = { i: t.i, st, path: drawStroke(svg, st), d: strokePath(st, pageDims()) };
+});
+$("stage").addEventListener("pointermove", e => {
+  if (!drawing) return;
+  const t = inkTarget(e); if (!t || t.i !== drawing.i) return;
+  if (drawing.erase) return eraseAt(t);
+  const d = pageDims(); drawing.st.p.push([t.x, t.y]);
+  drawing.d += " L" + (t.x * d.w).toFixed(1) + " " + (t.y * d.h).toFixed(1);
+  drawing.path.setAttribute("d", drawing.d);
+});
+const endInk = () => {
+  if (!drawing) return; const dr = drawing; drawing = null;
+  if (!dr.erase) {
+    if (dr.st.p.length < 2) { dr.st.p.push(dr.st.p[0].slice()); dr.path.setAttribute("d", strokePath(dr.st, pageDims())); }
+    (cur.ink[dr.i] = cur.ink[dr.i] || []).push(dr.st); cur.lastInk = dr.i;
+  }
+  saveInk();
+};
+$("stage").addEventListener("pointerup", endInk);
+$("stage").addEventListener("pointercancel", endInk);
+$("inkb").onclick = () => { if (cur) setInk(!INK.on); };
+$("idone").onclick = () => setInk(false);
+document.querySelectorAll("#inkbar .sw").forEach(b => { b.onclick = () => { INK.color = b.dataset.c; INK.erase = false; syncInk(); }; });
+$("iw").onclick = () => { INK.wi = (INK.wi + 1) % INK_W.length; syncInk(); };
+$("ier").onclick = () => { INK.erase = !INK.erase; syncInk(); };
+$("iun").onclick = () => {
+  if (!cur || !cur.ink || !flip) return;
+  const idx = flip.getCurrentPageIndex();
+  for (const i of [cur.lastInk, idx, idx + 1].filter(v => v != null)) {
+    const a = cur.ink[i]; if (a && a.length) { a.pop(); renderInk(i); cur.lastInk = i; saveInk(); return; }
+  }
+  say("لا توجد ملاحظات للتراجع عنها في هذه الصفحة");
+};
+$("iclr").onclick = () => {
+  if (!clrArmed) { clrArmed = true; $("iclr").textContent = "تأكيد؟"; clrTm = setTimeout(() => { clrArmed = false; $("iclr").textContent = "مسح الصفحة"; }, 3000); return; }
+  clearTimeout(clrTm); clrArmed = false; $("iclr").textContent = "مسح الصفحة";
+  if (!cur || !flip) return;
+  const idx = flip.getCurrentPageIndex();
+  [idx, ...(isPortrait ? [] : [idx + 1])].forEach(i => { if (cur.ink && cur.ink[i] && cur.ink[i].length) { cur.ink[i] = []; renderInk(i); } });
+  saveInk();
+};
+/* ---------- حجم خط وضع النص ---------- */
+let TF = (() => { try { return parseFloat(localStorage.getItem("tf")) || 1.05; } catch (e) { return 1.05; } })();
+function applyTF(){ document.documentElement.style.setProperty("--tf", TF); try { localStorage.setItem("tf", String(TF)); } catch (e) {} }
+$("tfm").onclick = () => { TF = Math.max(0.8, +(TF - 0.15).toFixed(2)); applyTF(); };
+$("tfp").onclick = () => { TF = Math.min(2.6, +(TF + 0.15).toFixed(2)); applyTF(); };
+applyTF();
+
+let qTm; $("q").oninput = () => { clearTimeout(qTm); qTm = setTimeout(renderLibrary, 180); };
+$("qb").onclick = () => $("q").focus();
+$("dedupe2").onclick = () => runDedupe(false);
 /* ---------- حذف المكرر + التحميل التلقائي ---------- */
 const skipErr = m => Object.assign(new Error(m), { skip: true });
 const normName = n => String(n).toLowerCase().replace(/\s*[\(\[]\s*\d+\s*[\)\]]\s*$/, "").replace(/[\s_\-]*(copy|نسخة)\s*\d*$/i, "").replace(/[\s_\-]+/g, " ").trim();
