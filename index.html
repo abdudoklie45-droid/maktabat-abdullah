@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script>try{if(localStorage.getItem("theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>مكتبة عبد الله – حوّل PDF إلى كتاب</title>
+<title>رِواق القرّاء – حوّل PDF إلى كتاب</title>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--desk:#f4f8f6;--desk2:#e4ebe7;--card:#fff;--ink:#1b1f2a;--muted:#6a7080;--accent:#0f7a5c;--btn-text:#fff;--shadow:0 1px 2px rgba(20,24,40,.06),0 8px 22px rgba(20,24,40,.07);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -141,20 +141,31 @@ nav #rdbtn.on,nav .btn.on,#inkbar button.on,.chip.on,.pn.cur{color:var(--btn-tex
 .tools button,.tools select{background:var(--desk2);color:var(--ink);border:0;border-radius:8px;padding:5px 8px;font:500 .8rem 'Tajawal',sans-serif;min-width:0}
 .tools select{flex:1}
 .tools .fav.on{color:var(--accent)}
+#toc textarea{width:100%;margin:8px 0;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+#help{margin-top:10px;line-height:2;font-size:.9rem}
+#help summary{cursor:pointer;color:var(--accent);font-weight:700;border:1.5px solid var(--line);border-radius:999px;padding:8px;list-style:none}
+#help[open] summary{margin-bottom:10px}
+#help ol{margin:6px 0;padding-inline-start:20px;text-align:start}
+#help small{color:var(--muted)}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#18181b">
 <link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
-<header class="top"><span class="brand"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg>مكتبة عبد الله</span><button id="theme" type="button">☀️ / 🌙</button></header>
+<header class="top"><span class="brand"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg>رِواق القرّاء</span><button id="theme" type="button">☀️ / 🌙</button></header>
 <main>
   <div id="drop">
     <section class="hero">
-      <h1>مكتبة عبد الله</h1>
+      <h1>رِواق القرّاء</h1>
       <p>اقرأ ملفات PDF كأنها كتب حقيقية، وتبقى معك على جهازك</p>
       <div class="search"><input id="q" type="search" placeholder="ابحث في مكتبتك عن كتاب…" autocomplete="off"><button id="qb" aria-label="بحث">🔍</button></div>
       <div class="hbtns"><button class="btn" id="pick">+ إضافة كتب</button><button class="btn out" id="dedupe2">حذف المكرر</button></div>
+      <details id="help"><summary>طريقة الاستخدام</summary>
+        <b>حمّل أي ملف PDF من هاتفك، وتمتّع بقراءته</b>
+        <ol><li>اضغط «+ إضافة كتب» واختر الملف.</li><li>انتظر اكتمال التحميل.</li><li>اضغط على الغلاف لتقرأ.</li></ol>
+        <small>يُحفظ موضعك تلقائياً، وكتبك تبقى على جهازك.</small>
+      </details>
     </section>
     <input type="file" id="file" accept="application/pdf" multiple hidden>
     <div id="dl" hidden>
@@ -168,6 +179,9 @@ nav #rdbtn.on,nav .btn.on,#inkbar button.on,.chip.on,.pn.cur{color:var(--btn-tex
     <div class="sec"><h2>مكتبتي</h2><span id="cnt"></span></div>
     <div id="lib"></div>
     <button class="cdel" id="dedupe" style="margin:14px auto 0;display:block">حذف الكتب المكررة الآن</button>
+    <p class="note" id="usage"></p>
+    <div class="hbtns"><button class="btn out" id="exp">تصدير نسخة احتياطية</button><button class="btn out" id="imp">استيراد نسخة</button></div>
+    <input type="file" id="impf" accept=".json,application/json" hidden>
     <p class="note">يُحمَّل الكتاب كاملاً إلى جهازك عند إضافته، ثم تقرؤه دون رسم أو انتظار.<br>الملفات لا تُرفع إلى أي مكان.</p>
   </div>
   <div id="stage"></div>
@@ -456,13 +470,76 @@ $("theme").onclick = () => {
   try { localStorage.setItem("theme", light ? "light" : "dark"); } catch (e) {}
 };
 
+/* ---------- الملاحظات والعلامات والبحث والنسخ الاحتياطي ---------- */
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { say("تعذر الحفظ"); return false; } };
+const mk = (tag, cls, txt) => { const x = document.createElement(tag); if (cls) x.className = cls; if (txt) x.textContent = txt; return x; };
+const norm = t => String(t).normalize("NFKC").replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").toLowerCase();
+function readerTools(t){
+  const c = cur, i = flip.getCurrentPageIndex(), mKey = "marks:" + c.id, nKey = "notes:" + c.id;
+  const box = mk("div");
+  const item = (p, label) => { const b = mk("button", "toc-item", label); b.appendChild(mk("span", "", String(p + 1))); b.onclick = () => jump(p); return b; };
+  const marks = load(mKey, []), notes = load(nKey, {});
+  const mb = mk("button", "btn", marks.includes(i) ? "إزالة علامة الصفحة" : "ضع علامة على الصفحة");
+  mb.onclick = () => { if (keep(mKey, marks.includes(i) ? marks.filter(p => p !== i) : [...marks, i].sort((a, b) => a - b))) openToc(); };
+  const ta = mk("textarea"); ta.rows = 3; ta.value = notes[i] || ""; ta.placeholder = "ملاحظة على الصفحة " + (i + 1);
+  const sv = mk("button", "btn alt", "حفظ الملاحظة");
+  sv.onclick = () => { if (ta.value.trim()) notes[i] = ta.value.trim(); else delete notes[i]; if (keep(nKey, notes)) openToc(); };
+  box.append(mk("h3", "", "العلامات والملاحظات"), mb, ta, sv);
+  marks.forEach(p => box.appendChild(item(p, "🔖 علامة")));
+  Object.keys(notes).forEach(p => box.appendChild(item(+p, "📝 " + notes[p])));
+  const inp = mk("input"), go = mk("button", "btn", "ابحث"), row = mk("div", "go"), out = mk("div");
+  inp.type = "search"; inp.placeholder = "ابحث داخل الكتاب"; row.append(inp, go);
+  let run = 0;
+  go.onclick = async () => {
+    const q = norm(inp.value.trim()), my = ++run; out.textContent = ""; if (!q) return;
+    const status = mk("p", "", "جارٍ البحث…"); out.appendChild(status);
+    let found = 0, text = 0;
+    for (let p = 0; p < c.n && found < 100; p++) {
+      let line = ""; try { line = (await getLines(p)).join(" "); } catch (e) {}
+      if (my !== run || cur !== c || !out.isConnected) return;
+      if (line) text++;
+      const h = norm(line), at = h.indexOf(q);
+      if (at >= 0) { found++; out.appendChild(item(p, "…" + h.slice(Math.max(0, at - 25), at + q.length + 35) + "…")); }
+    }
+    status.textContent = !text ? "هذا الكتاب لا يحتوي نصاً قابلاً للبحث" : found ? "وُجد في " + found + " صفحة" : "لا توجد نتائج";
+  };
+  inp.onkeydown = e => { if (e.key === "Enter") go.onclick(); };
+  box.append(mk("h3", "", "البحث داخل الكتاب"), row, out);
+  t.appendChild(box);
+}
+const BK = /^(pos|meta|notes|marks):/;
+async function exportData(){
+  const data = { v: 1, local: {}, ink: [] };
+  try {
+    Object.keys(localStorage).filter(k => BK.test(k)).forEach(k => data.local[k] = localStorage.getItem(k));
+    data.ink = await tx("readonly", s => s.getAll(), "ink") || [];
+  } catch (e) { say("تعذر إنشاء النسخة"); return; }
+  const a = mk("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" }));
+  a.download = "maktaba-backup.json"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+async function importData(file){
+  try {
+    const d = JSON.parse(await file.text());
+    if (d.v !== 1) throw 0;
+    Object.entries(d.local).forEach(([k, v]) => { if (BK.test(k)) localStorage.setItem(k, v); });
+    for (const r of d.ink) await tx("readwrite", s => s.put(r), "ink");
+    say("تم استيراد النسخة"); renderLibrary();
+  } catch (e) { say("ملف النسخة غير صالح"); }
+}
+function renderStats(all){
+  let pages = 0, notes = 0, marks = 0;
+  all.forEach(r => { let p = 0; try { p = parseInt(localStorage.getItem("pos:" + r.id)) || 0; } catch (e) {} if (p > 0) pages += Math.min(r.n, p + 1); notes += Object.keys(load("notes:" + r.id, {})).length; marks += load("marks:" + r.id, []).length; });
+  $("usage").textContent = "وصلت إلى " + pages + " صفحة، ولديك " + notes + " ملاحظة و" + marks + " علامة";
+}
+
 /* ---------- المكتبة ---------- */
 async function renderLibrary(){
   const my = ++renderId, lib = $("lib");
   let all = [];
   try { all = await tx("readonly", s => s.getAll()) || []; } catch (e) {}
   if (my !== renderId) return;
-  renderFilters(all);
+  renderFilters(all); renderStats(all);
   coverUrls.forEach(u => URL.revokeObjectURL(u)); coverUrls = []; lib.textContent = ""; $("cnt").textContent = "";
   if (!all.length) {
     const e = document.createElement("div"); e.className = "empty";
@@ -626,6 +703,7 @@ function openToc(){
   const gb = el("button", "btn", "اذهب"); gb.onclick = () => jump(parseInt(inp.value) - 1);
   inp.onkeydown = e => { if (e.key === "Enter") gb.onclick(); };
   go.append(inp, gb); t.appendChild(go);
+  readerTools(t);
   if (cur.toc.length) {
     t.appendChild(el("h3", "", "فهرس الكتاب"));
     cur.toc.forEach(it => {
@@ -964,6 +1042,8 @@ $("tfp").onclick = () => { TF = Math.min(2.6, +(TF + 0.15).toFixed(2)); applyTF(
 applyTF();
 
 let qTm; $("q").oninput = () => { clearTimeout(qTm); qTm = setTimeout(renderLibrary, 180); };
+$("exp").onclick = exportData; $("imp").onclick = () => $("impf").click();
+$("impf").onchange = e => { if (e.target.files[0]) importData(e.target.files[0]); e.target.value = ""; };
 $("qb").onclick = () => $("q").focus();
 $("dedupe2").onclick = () => runDedupe(false);
 /* ---------- حذف المكرر + التحميل التلقائي ---------- */
