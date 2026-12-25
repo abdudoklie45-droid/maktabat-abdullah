@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script>try{if(localStorage.getItem("theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>مكتبة عبد الله – حوّل PDF إلى كتاب</title>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
@@ -117,13 +118,36 @@ body.reading header.top{display:none}
 .chip.on,.pn.cur{background:var(--accent);color:#fff;border-color:var(--accent)}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px;direction:ltr}
 .pn{padding:11px 0;border-radius:10px;border:1px solid var(--desk2);background:var(--card);color:var(--ink);font:500 .85rem 'Tajawal',system-ui,sans-serif;cursor:pointer}
+
+:root{color-scheme:dark;--desk:#0e0e10;--desk2:#2a2a2f;--card:#18181b;--ink:#f3efe6;--muted:#a39e93;--accent:#d9a441;--btn-text:#1a1408;--line:#34302a;--shadow:0 8px 22px rgba(0,0,0,.35)}
+:root[data-theme=light]{color-scheme:light;--desk:#faf7f0;--desk2:#ece5d6;--card:#fff;--ink:#231f17;--muted:#6f685a;--accent:#8a600f;--btn-text:#fff;--line:#e2d8c2;--shadow:0 6px 18px rgba(60,45,10,.09)}
+header.top{background:var(--card);border-color:var(--line);justify-content:space-between}
+#theme{background:var(--desk2);color:var(--ink);border:0;border-radius:999px;padding:7px 14px;font:500 .85rem 'Tajawal',sans-serif;cursor:pointer}
+.hero{background:var(--card);border:1px solid var(--line)}
+.hero h1{color:var(--accent)}.hero p{color:var(--muted)}
+.search{background:var(--desk);border-color:var(--line)}
+.search button,#drop .btn:not(.out){color:var(--btn-text)}
+.btn.out{background:transparent;border-color:var(--line)}
+#pick{box-shadow:none}
+.ln.sel{background:var(--desk2)}
+nav #rdbtn.on,nav .btn.on,#inkbar button.on,.chip.on,.pn.cur{color:var(--btn-text)}
+#stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px}
+#stats button{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 2px;color:var(--muted);font:500 .75rem 'Tajawal',sans-serif;cursor:pointer}
+#stats b{display:block;font-size:1.3rem;color:var(--ink)}
+#stats button.on{border-color:var(--accent);color:var(--accent)}
+#cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px}
+#cats .chip{flex:none;font-size:.85rem}
+.tools{display:flex;gap:6px}
+.tools button,.tools select{background:var(--desk2);color:var(--ink);border:0;border-radius:8px;padding:5px 8px;font:500 .8rem 'Tajawal',sans-serif;min-width:0}
+.tools select{flex:1}
+.tools .fav.on{color:var(--accent)}
 </style>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0f7a5c">
+<meta name="theme-color" content="#18181b">
 <link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
-<header class="top"><span class="brand"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg>مكتبة عبد الله</span></header>
+<header class="top"><span class="brand"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg>مكتبة عبد الله</span><button id="theme" type="button">☀️ / 🌙</button></header>
 <main>
   <div id="drop">
     <section class="hero">
@@ -139,6 +163,8 @@ body.reading header.top{display:none}
       <div class="row"><span>اترك الشاشة مفتوحة حتى يكتمل التحميل</span><button class="btn alt" id="dlx">إيقاف</button></div>
     </div>
     <div id="status" role="status"></div>
+    <div id="stats"></div>
+    <div id="cats"></div>
     <div class="sec"><h2>مكتبتي</h2><span id="cnt"></span></div>
     <div id="lib"></div>
     <button class="cdel" id="dedupe" style="margin:14px auto 0;display:block">حذف الكتب المكررة الآن</button>
@@ -394,12 +420,49 @@ $("file").onchange = async e => {
   todo.forEach(enqueue);
 };
 
+/* ---------- التنظيم ---------- */
+const CATS = ["كتب دينية","كتب علمية","كتب تاريخية","روايات","كتب متنوعة"];
+let fState = "all", fCat = "";
+const metaOf = id => { try { return JSON.parse(localStorage.getItem("meta:" + id)) || {}; } catch (e) { return {}; } };
+const setMeta = (id, m) => { try { localStorage.setItem("meta:" + id, JSON.stringify(Object.assign(metaOf(id), m))); } catch (e) { say("تعذر الحفظ"); } };
+const stateOf = r => { let p = 0; try { p = parseInt(localStorage.getItem("pos:" + r.id)) || 0; } catch (e) {} return p <= 0 ? "new" : p >= r.n - 2 ? "done" : "reading"; };
+const TESTS = { all: () => true, fav: r => !!metaOf(r.id).f, reading: r => stateOf(r) === "reading", done: r => stateOf(r) === "done" };
+function renderFilters(all){
+  const st = $("stats"), ct = $("cats"); st.textContent = ""; ct.textContent = "";
+  [["all","كل الكتب"],["fav","المفضلة"],["reading","قيد القراءة"],["done","مقروءة"]].forEach(([k, t]) => {
+    const b = document.createElement("button"), n = document.createElement("b");
+    n.textContent = all.filter(TESTS[k]).length; b.append(n, t); b.className = fState === k ? "on" : "";
+    b.onclick = () => { fState = k; renderLibrary(); }; st.appendChild(b);
+  });
+  ["", ...CATS].forEach(c => {
+    const b = document.createElement("button"); b.className = "chip" + (fCat === c ? " on" : "");
+    b.textContent = c ? c + " (" + all.filter(r => metaOf(r.id).c === c).length + ")" : "كل الأقسام";
+    b.onclick = () => { fCat = c; renderLibrary(); }; ct.appendChild(b);
+  });
+}
+function bookTools(rec){
+  const d = document.createElement("div"); d.className = "tools";
+  const m = metaOf(rec.id), h = document.createElement("button"), s = document.createElement("select");
+  h.className = "fav" + (m.f ? " on" : ""); h.textContent = m.f ? "★" : "☆"; h.setAttribute("aria-label", "المفضلة");
+  h.onclick = () => { setMeta(rec.id, { f: !metaOf(rec.id).f }); renderLibrary(); };
+  s.setAttribute("aria-label", "القسم");
+  ["", ...CATS].forEach(c => s.add(new Option(c || "بلا قسم", c)));
+  s.value = m.c || ""; s.onchange = () => { setMeta(rec.id, { c: s.value }); renderLibrary(); };
+  d.append(h, s); return d;
+}
+$("theme").onclick = () => {
+  const light = document.documentElement.dataset.theme !== "light";
+  document.documentElement.dataset.theme = light ? "light" : "";
+  try { localStorage.setItem("theme", light ? "light" : "dark"); } catch (e) {}
+};
+
 /* ---------- المكتبة ---------- */
 async function renderLibrary(){
   const my = ++renderId, lib = $("lib");
   let all = [];
   try { all = await tx("readonly", s => s.getAll()) || []; } catch (e) {}
   if (my !== renderId) return;
+  renderFilters(all);
   coverUrls.forEach(u => URL.revokeObjectURL(u)); coverUrls = []; lib.textContent = ""; $("cnt").textContent = "";
   if (!all.length) {
     const e = document.createElement("div"); e.className = "empty";
@@ -408,9 +471,9 @@ async function renderLibrary(){
   }
   const grid = document.createElement("div"); grid.className = "lib-grid";
   const qv = (($("q") && $("q").value) || "").trim().toLowerCase();
-  const shown = all.filter(r => !qv || String(r.name).toLowerCase().includes(qv));
-  $("cnt").textContent = shown.length + (qv ? " من " + all.length : "") + " كتاب";
-  if (qv && !shown.length) { const e = document.createElement("div"); e.className = "empty"; e.textContent = "لا توجد نتائج لبحثك"; lib.appendChild(e); return; }
+  const shown = all.filter(r => (!qv || String(r.name).toLowerCase().includes(qv)) && TESTS[fState](r) && (!fCat || metaOf(r.id).c === fCat));
+  $("cnt").textContent = shown.length + (shown.length !== all.length ? " من " + all.length : "") + " كتاب";
+  if (!shown.length) { const e = document.createElement("div"); e.className = "empty"; e.textContent = "لا توجد كتب هنا"; lib.appendChild(e); return; }
   shown.sort((a, b) => b.saved - a.saved).forEach(rec => {
     const complete = !!rec.blobs || (rec.done || 0) >= rec.n;
     const busy = dlCur && dlCur.rec.id === rec.id;
@@ -438,10 +501,10 @@ async function renderLibrary(){
         await tx("readwrite", s => s.delete(IDBKeyRange.bound(rec.id + "#", rec.id + "#\uffff")), "pages");
         await tx("readwrite", s => s.delete(rec.id), "files");
       } catch (e) {}
-      try { localStorage.removeItem("pos:" + rec.id); } catch (e) {}
+      try { localStorage.removeItem("pos:" + rec.id); localStorage.removeItem("meta:" + rec.id); } catch (e) {}
       renderLibrary();
     };
-    info.appendChild(del); card.append(cover, info); grid.appendChild(card);
+    info.append(bookTools(rec), del); card.append(cover, info); grid.appendChild(card);
   });
   lib.appendChild(grid);
 }
@@ -927,7 +990,7 @@ async function removeBook(r){
     await tx("readwrite", s => s.delete(IDBKeyRange.bound(r.id + "#", r.id + "#\uffff")), "pages");
     await tx("readwrite", s => s.delete(r.id), "files");
   } catch (e) {}
-  try { localStorage.removeItem("pos:" + r.id); } catch (e) {}
+  try { localStorage.removeItem("pos:" + r.id); localStorage.removeItem("meta:" + r.id); } catch (e) {}
 }
 async function runDedupe(silent){
   let all = []; try { all = await tx("readonly", s => s.getAll()) || []; } catch (e) { return 0; }
@@ -939,6 +1002,8 @@ async function runDedupe(silent){
       if (busyId === r.id) continue;
       const p = posOf(r);
       if (p > posOf(keep)) { try { localStorage.setItem("pos:" + keep.id, String(p)); } catch (e) {} }
+      const a = metaOf(keep.id), b = metaOf(r.id);
+      setMeta(keep.id, { f: !!(a.f || b.f), c: a.c || b.c || "" });
       await removeBook(r); removed++;
     }
   }
